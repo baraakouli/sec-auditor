@@ -201,7 +201,7 @@
 
     // ───────── كتابة السطر العلوي حرفاً حرفاً ─────────
     (function typeLine() {
-      const text = 'nmap -sT --top-ports 10 target && curl -sI target | grep -i security';
+      const text = 'nmap -sT --top-ports 10 -T3 --host-timeout 30s -Pn -n';
       const out = $('typed');
       if (REDUCED) { out.textContent = text; return; }
       let i = 0;
@@ -320,7 +320,7 @@
     const LOG = [
       '> resolving DNS ...',
       '> SSRF guard: checking resolved IPs ...',
-      '> nmap -sT --top-ports 10 -T4 ...',
+      '> nmap ...',
       '> GET / -> collecting security headers ...',
       '> computing score ...'
     ];
