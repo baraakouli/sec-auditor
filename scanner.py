@@ -17,7 +17,12 @@ USER_AGENT = "Mozilla/5.0 (compatible; WebSecurityAuditor/2.1)"
 
 # أهم 10 منافذ للفحص
 TARGET_PORTS = "21,22,23,25,80,443,3306,3389,8080,8443"
-NMAP_ARGS = f"-sT -p {TARGET_PORTS} -T3 --host-timeout 30s -Pn -n"
+
+NMAP_ARGS = (
+    f"-sT -p {TARGET_PORTS} -T4 --max-retries 1 "
+    "--initial-rtt-timeout 500ms --max-rtt-timeout 1200ms "
+    "--host-timeout 12s -Pn -n"
+)
 
 # التأكد أن المدخل اسم دومين نظيف فقط (يمنع حقن الأوامر وعناوين IP)
 DOMAIN_RE = re.compile(r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
@@ -128,16 +133,16 @@ def check_headers(domain):
     ssl_verified = True
 
     try:
-        resp = requests.get(f"https://{domain}", headers=req_headers, timeout=8)
+        resp = requests.get(f"https://{domain}", headers=req_headers, timeout=8, stream=True)
     except requests.exceptions.SSLError:
         ssl_verified = False
         try:
-            resp = requests.get(f"https://{domain}", headers=req_headers, timeout=8, verify=False)
+            resp = requests.get(f"https://{domain}", headers=req_headers, timeout=8, verify=False, stream=True)
         except requests.RequestException:
             return {"ok": False, "error": "تعذّر الاتصال بالموقع عبر HTTPS."}
     except requests.RequestException:
         try:
-            resp = requests.get(f"http://{domain}", headers=req_headers, timeout=8)
+            resp = requests.get(f"http://{domain}", headers=req_headers, timeout=8, verify=False, stream=True)
         except requests.RequestException:
             return {"ok": False, "error": "تعذّر الاتصال بالموقع عبر HTTP أو HTTPS."}
 
